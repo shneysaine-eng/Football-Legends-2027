@@ -14,11 +14,11 @@ func _ready():
     var material = StandardMaterial3D.new()
     material.albedo_color = jersey_color
 
-    var player_visual = MeshInstance3D.new()
-    player_visual.mesh = body_mesh
-    player_visual.material_override = material
-    player_visual.position.y = 1.0
-    add_child(player_visual)
+    var visual = MeshInstance3D.new()
+    visual.mesh = body_mesh
+    visual.material_override = material
+    visual.position.y = 1.0
+    add_child(visual)
 
     var collision = CollisionShape3D.new()
     var shape = CapsuleShape3D.new()
@@ -31,17 +31,16 @@ func _ready():
 func _physics_process(delta):
     var direction = Vector3.ZERO
 
-    if Input.is_key_pressed(KEY_W):
+    if Input.is_action_pressed("move_up") or Input.is_key_pressed(KEY_W):
         direction.z -= 1
-    if Input.is_key_pressed(KEY_S):
+    if Input.is_action_pressed("move_down") or Input.is_key_pressed(KEY_S):
         direction.z += 1
-    if Input.is_key_pressed(KEY_A):
+    if Input.is_action_pressed("move_left") or Input.is_key_pressed(KEY_A):
         direction.x -= 1
-    if Input.is_key_pressed(KEY_D):
+    if Input.is_action_pressed("move_right") or Input.is_key_pressed(KEY_D):
         direction.x += 1
 
     direction = direction.normalized()
-
     velocity.x = direction.x * speed
     velocity.z = direction.z * speed
 
@@ -49,4 +48,3 @@ func _physics_process(delta):
         look_at(global_position + direction, Vector3.UP)
 
     move_and_slide()
-    
