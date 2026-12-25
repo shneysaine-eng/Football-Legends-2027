@@ -18,8 +18,10 @@ func _ready():
     create_pitch()
     create_ball()
     create_goals()
+    create_player()
     create_camera()
     create_light()
+    create_touch_controls()
 
 func add_box(label, size, pos, material):
     var obj = MeshInstance3D.new()
@@ -32,49 +34,26 @@ func add_box(label, size, pos, material):
     add_child(obj)
 
 func create_pitch():
-    add_box("Football Field",
-        Vector3(60, 0.2, 40),
+    add_box("Football Field", Vector3(60, 0.2, 40),
         Vector3(0, -0.1, 0), grass)
 
-    # Touchlines
     add_box("Top Line", Vector3(60, 0.05, 0.15),
         Vector3(0, 0.02, -20), white)
     add_box("Bottom Line", Vector3(60, 0.05, 0.15),
         Vector3(0, 0.02, 20), white)
-
-    # Goal lines
     add_box("Left Line", Vector3(0.15, 0.05, 40),
         Vector3(-30, 0.02, 0), white)
     add_box("Right Line", Vector3(0.15, 0.05, 40),
         Vector3(30, 0.02, 0), white)
-
-    # Halfway line
     add_box("Center Line", Vector3(0.15, 0.05, 40),
         Vector3(0, 0.02, 0), white)
-
-    # Center circle
-    for i in range(48):
-        var angle = TAU * i / 48.0
-        var x = cos(angle) * 6.0
-        var z = sin(angle) * 6.0
-        var segment = BoxMesh.new()
-        segment.size = Vector3(0.12, 0.05, 0.8)
-
-        var part = MeshInstance3D.new()
-        part.mesh = segment
-        part.material_override = white
-        part.position = Vector3(x, 0.04, z)
-        part.rotation.y = -angle
-        add_child(part)
 
 func create_ball():
     var obj = MeshInstance3D.new()
     obj.name = "Football"
-
     var sphere = SphereMesh.new()
     sphere.radius = 0.45
     sphere.height = 0.9
-
     obj.mesh = sphere
     obj.position = Vector3(0, 0.55, 0)
     obj.material_override = ball_material
@@ -84,17 +63,20 @@ func create_goals():
     for side in [-1, 1]:
         var x = side * 30.0
         for z in [-3.5, 3.5]:
-            add_box("Goal Post",
-                Vector3(0.2, 3, 0.2),
+            add_box("Goal Post", Vector3(0.2, 3, 0.2),
                 Vector3(x, 1.5, z), white)
-
-        add_box("Goal Crossbar",
-            Vector3(0.2, 0.2, 7),
+        add_box("Goal Crossbar", Vector3(0.2, 0.2, 7),
             Vector3(x, 3, 0), white)
+
+func create_player():
+    var player_script = load("res://scripts/player.gd")
+    var player = CharacterBody3D.new()
+    player.set_script(player_script)
+    player.position = Vector3(-5, 0, 0)
+    add_child(player)
 
 func create_camera():
     var camera = Camera3D.new()
-    camera.name = "Match Camera"
     camera.position = Vector3(0, 25, 35)
     camera.look_at(Vector3.ZERO, Vector3.UP)
     camera.current = true
@@ -105,4 +87,9 @@ func create_light():
     light.rotation_degrees = Vector3(-55, -25, 0)
     light.shadow_enabled = true
     add_child(light)
-    
+
+func create_touch_controls():
+    var controls_script = load("res://scripts/touch_controls.gd")
+    var controls = CanvasLayer.new()
+    controls.set_script(controls_script)
+    add_child(controls)
